@@ -27,6 +27,7 @@ thumbnail: thumbnails/resized/3589ee70fe80b9df38e2a72752d794f8_86cf658e.webp
 
 **Quick Requests**
 
+- In Request 'REQ-023' it was specified to "when a folder is open thats added in a topic, also open that topic, currently the topic is only selected." this is causing some side effects. remove this function.
 - 
 
 
