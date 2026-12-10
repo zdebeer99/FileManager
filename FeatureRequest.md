@@ -28,6 +28,9 @@ thumbnail: thumbnails/resized/3589ee70fe80b9df38e2a72752d794f8_86cf658e.webp
 **Quick Requests**
 
 - In Request 'REQ-023' it was specified to "when a folder is open thats added in a topic, also open that topic, currently the topic is only selected." this is causing some side effects. remove this function.
+- Double click closes a Tab.
+- Add an option when true (default) to save the topic on the active tab, so that when changing tabs, the topic will change with the tab. a new tab will show the topic main menu.
+- When many tabs is opened, resize the tabs to fit on screen, if tabs go below minimum size 120px, show left and right scroll buttons and also allow scrolling using the mouse wheel when mouse is hovering above tabs.
 - 
 
 
