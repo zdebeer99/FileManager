@@ -48,6 +48,8 @@ pub struct General {
     /// The look in the light theme (spec 3.2): "studio", "typewriter", "explorer" or "modern".
     /// The dark theme always uses Studio's dark look.
     pub style: String,
+    /// Each tab keeps its own open topic in the Topics view (REQ-041).
+    pub topic_per_tab: bool,
     pub confirm_delete: bool,
     pub confirm_extension_change: bool,
     pub typing_starts_filter: bool,
@@ -63,6 +65,7 @@ impl Default for General {
             home_folder: "~".into(),
             theme: "system".into(),
             style: "studio".into(),
+            topic_per_tab: true,
             confirm_delete: false,
             confirm_extension_change: true,
             typing_starts_filter: false,
@@ -251,6 +254,7 @@ const DEFAULT_FILE: &str = r##"# File Catalog settings.
 # homeFolder      = "~"
 # theme           = "system"        # "system" | "light" | "dark"
 # style           = "studio"        # light theme look: "studio" | "typewriter" | "explorer" | "modern"
+# topicPerTab     = true            # each tab keeps its own open topic in the Topics view
 # keepFilterOnNavigate = false      # keep the Quick Filter text when opening another folder
 
 # [layout]

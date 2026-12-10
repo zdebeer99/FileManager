@@ -5,7 +5,7 @@ thumbnail: thumbnails/resized/3589ee70fe80b9df38e2a72752d794f8_86cf658e.webp
 # File Catalog Feature Requests
 2026-11-02
 
- Update Cycle: c8
+ Update Cycle: c9
 
 ## How to use this file
 
@@ -27,10 +27,6 @@ thumbnail: thumbnails/resized/3589ee70fe80b9df38e2a72752d794f8_86cf658e.webp
 
 **Quick Requests**
 
-- In Request 'REQ-023' it was specified to "when a folder is open thats added in a topic, also open that topic, currently the topic is only selected." this is causing some side effects. remove this function.
-- Double click closes a Tab.
-- Add an option when true (default) to save the topic on the active tab, so that when changing tabs, the topic will change with the tab. a new tab will show the topic main menu.
-- When many tabs is opened, resize the tabs to fit on screen, if tabs go below minimum size 120px, show left and right scroll buttons and also allow scrolling using the mouse wheel when mouse is hovering above tabs.
 - 
 
 
@@ -65,6 +61,10 @@ thumbnail: thumbnails/resized/3589ee70fe80b9df38e2a72752d794f8_86cf658e.webp
 | REQ-007 | Bookmark Reordering | Bookmarks | Allow drag and drop bookmarks to reorder them quickly, also allow moving bookmarks between groups. | Normal | c3 | 02Nov26 new. 21Nov26 Built: FR-BM-07: drag in the sidebar and on the Bookmark Bar; drop on a bookmark (before it) or a group (end of it). |
 | REQ-021 | Topic View | Left Side View | Add a Topic view that links folders to the current visible folder. See "REQ-021 Topic View" below. | Normal | c3 | 14Nov26 Added. 21Nov26 Built: spec 6.4.6 (FR-TOP-01 to 05), topics.toml (8.8): fourth sidebar view, Add to Topic in folder menus, drag folders onto a topic. |
 | REQ-022 | Export file names | File View | Export current folder file list as a text file containing all the folder and file names in the folder. | Normal | c3 | 21Nov26 added. 21Nov26 Built: FR-OPEN-07: Export File List… (right-click on empty space, File menu, palette); the names shown, one per line, in a .txt you choose. |
+| REQ-039 | Remove topic follows folder | Topics Side Bar | REQ-023 added "when a folder is opened that is in a topic, also open that topic"; it causes side effects, remove it. | Normal | c9 | 08Dec26 added from the quick requests. 10Dec26 Done: FR-TOP-07 removed. |
+| REQ-040 | Double-click closes a tab | Tabs | Double-clicking a tab closes it. | Normal | c9 | 10Dec26 added from the quick requests. 10Dec26 Built: FR-TAB-02. |
+| REQ-041 | Topic per tab | Topics Side Bar | An option, on by default, that keeps the open topic with the active tab: switching tabs changes the topic; a new tab shows the list of topics. | Normal | c9 | 10Dec26 added from the quick requests. 10Dec26 Built: FR-TOP-09, setting general.topicPerTab (also on the settings page). |
+| REQ-042 | Tabs shrink and scroll | Tabs | With many tabs, shrink them to fit; below 120 px show left and right scroll buttons and scroll with the mouse wheel over the tabs. | Normal | c9 | 10Dec26 added from the quick requests. 10Dec26 Built: FR-TAB-08. |
 | REQ-037 | Network computers | File List | `\\hostname\` or `\\ipaddress\` should open the network device and show all its shared folders; it only worked with the share name included. | Normal | c8 | 27Nov26 added from the quick requests. 27Nov26 Built: FR-ADDR-06: Windows lists the computer's shares; Up from a share goes back to the list. |
 | REQ-038 | Settings page | General | Add setup pages to change the application settings in the UI. | Normal | c8 | 27Nov26 added from the quick requests. 27Nov26 Built: FR-SET-01: Settings… (Ctrl+, and the gear) with seven sections; changes are written to settings.toml at once. |
 | REQ-035 | More styles | Look and Feel | Add styles: Typewriter (like the Obsidian Typewriter theme), a yellow Windows File Explorer look, and Modern with light blue and brown. | Normal | c7 | 27Nov26 added. 27Nov26 Built: FR-UI-08: View › Style ▸; light theme only (your choice), the dark theme keeps Studio's dark look. |
@@ -144,6 +144,7 @@ Update the favorite sidebar view to work as follow. When the view it's initial s
 - **04Nov26 c2 built** on branch `dev`: REQ-009 Open Text Editor, REQ-011 menu placement, REQ-012 tab colour. IDs REQ-0011 to REQ-0014 written as REQ-011 to REQ-014. See spec section 11.3.
 - **14Nov26 c3 built** on branch `dev`: REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-019, REQ-020. REQ-018 (Tailwind) left open. See spec section 11.4.
 - **14Nov26 REQ-018 built** (c3) on branch `dev`: Studio look, 28 px rows, new icons. See spec 3.2.
+- **10Dec26 c9 built** on branch `dev`: REQ-039 (topic no longer follows the folder), REQ-040 double-click closes a tab, REQ-041 topic per tab (on by default), REQ-042 tabs shrink and scroll. See spec section 11.11.
 - **27Nov26 c8 built** on branch `dev`: REQ-037 network computers (Windows), REQ-038 settings page. See spec section 11.10. Ctrl+, and the gear now open the settings page; *Open Settings File* is still in the Tools menu and on the page.
 - **27Nov26 c7 built** on branch `dev`: REQ-035 styles (Typewriter, Explorer, Modern; light theme only) and REQ-036 browser layout with File Catalog's own title bar (classic layout and the system title bar stay as settings; both platforms). See spec section 11.9.
 - **27Nov26 Fixed (REQ-034)**: the light theme. The Studio frame kept its dark colours in the light theme, and drop-down menus took the frame's light text colour onto their white background. The frame now follows the theme, and menus always use the normal text colour. See spec 3.2.

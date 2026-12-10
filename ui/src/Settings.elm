@@ -13,6 +13,9 @@ type alias Settings =
     -- The light theme's look (spec 3.2): "studio", "typewriter", "explorer" or "modern".
     , style : String
 
+    -- Each tab keeps its own open topic (REQ-041).
+    , topicPerTab : Bool
+
     -- "browser" or "classic" (spec 5.1), and whether the system title bar is used.
     , layoutStyle : String
     , systemTitleBar : Bool
@@ -47,6 +50,7 @@ default : Settings
 default =
     { theme = "system"
     , style = "studio"
+    , topicPerTab = True
     , layoutStyle = "browser"
     , systemTitleBar = False
     , startupFolder = "last"
@@ -92,6 +96,7 @@ decoder =
     D.succeed Settings
         |> andMap (general "theme" D.string)
         |> andMap (D.oneOf [ general "style" D.string, D.succeed "studio" ])
+        |> andMap (D.oneOf [ general "topicPerTab" D.bool, D.succeed True ])
         |> andMap (D.oneOf [ D.at [ "layout", "style" ] D.string, D.succeed "browser" ])
         |> andMap (D.oneOf [ layout "systemTitleBar", D.succeed False ])
         |> andMap (general "startupFolder" D.string)

@@ -37,7 +37,7 @@ main : Program () Model Msg
 main =
     Browser.element
         { init = init
-        , update = \msg model -> update msg model |> followTopic model |> andThen ensureIcons
+        , update = \msg model -> update msg model |> keepTopicWithTab model |> followTabStrip model |> andThen ensureIcons
         , view = View.App.view
         , subscriptions = subscriptions
         }
@@ -104,6 +104,7 @@ init _ =
             , archivedTopicsOpen = False
             , quickAccess = []
             , maximized = False
+            , tabsOverflow = False
             , settingsRaw = E.null
             , favouriteGroups = favouriteGroupIds
             , clipboard = Nothing
@@ -140,6 +141,7 @@ emptyTab model tabId path =
     in
     { id = tabId
     , path = path
+    , topic = Nothing
     , back = []
     , forward = []
     , items = Dict.empty
@@ -434,6 +436,21 @@ update msg model =
                         else
                             ( m, Cmd.none )
                     )
+
+        ScrollTabs delta ->
+            ( model
+            , Dom.getViewportOf tabStripId
+                |> Task.andThen (\v -> Dom.setViewportOf tabStripId (v.viewport.x + delta) 0)
+                |> Task.attempt (\_ -> NoOp)
+            )
+
+        TabStripMeasured result ->
+            case result of
+                Ok ( scene, viewport ) ->
+                    ( { model | tabsOverflow = scene > viewport + 1 }, Cmd.none )
+
+                Err _ ->
+                    ( model, Cmd.none )
 
         WindowControl action ->
             request "window_control" (E.object [ ( "action", E.string action ) ]) False ReqWindow model
@@ -972,14 +989,19 @@ update msg model =
 
         RemoveTopic index ->
             update (TopicEditOp [ ( "op", E.string "remove" ), ( "index", E.int index ) ])
-                { model
-                    | openTopic =
-                        if model.openTopic == Just index then
+                (remapTabTopics
+                    (\i ->
+                        if i == index then
                             Nothing
 
+                        else if i > index then
+                            Just (i - 1)
+
                         else
-                            model.openTopic
-                }
+                            Just i
+                    )
+                    model
+                )
 
         TopicMouseDown index topicTitle x y ->
             ( { model | drag = Just (MoveTopic { index = index, title = topicTitle, startX = x, startY = y, x = x, y = y, moved = False }) }, Cmd.none )
@@ -3156,7 +3178,7 @@ mouseUp mods model =
                                 , ( "before", Maybe.map E.int before |> Maybe.withDefault E.null )
                                 ]
                             )
-                            done
+                            (remapTabTopics (movedTopic (List.length model.topics) d.index before) done)
 
                 _ ->
                     ( done, Cmd.none )
@@ -4539,65 +4561,114 @@ updateTopicFolderForm f model =
             model
 
 
-{-| When the active tab moves to a folder that belongs to a topic, open that
-topic in the Topics view (REQ-023). The open topic stays when it has the
-folder; otherwise a topic with exactly that folder wins over one with a
-folder above it, and topics that are not archived over archived ones.
+{-| Each tab keeps its own open topic (REQ-041, general.topicPerTab): the
+Topics view's open topic is kept on the active tab, and switching tabs shows
+the new tab's topic; a new tab starts on the list. (Opening a folder no longer
+opens a topic by itself: REQ-039 removed that part of REQ-023.)
 -}
-followTopic : Model -> ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
-followTopic before ( model, cmd ) =
-    let
-        pathOf m =
-            activeTab m
-                |> Maybe.andThen
-                    (\tab ->
-                        if tab.search == Nothing then
-                            Just tab.path
+keepTopicWithTab : Model -> ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
+keepTopicWithTab before ( model, cmd ) =
+    if not model.settings.topicPerTab then
+        ( model, cmd )
 
-                        else
-                            Nothing
-                    )
+    else if model.active /= before.active then
+        ( { model | openTopic = activeTab model |> Maybe.andThen .topic }, cmd )
+
+    else if Maybe.map .topic (activeTab model) /= Just model.openTopic then
+        ( updateActive (\tab -> { tab | topic = model.openTopic }) model, cmd )
+
+    else
+        ( model, cmd )
+
+
+{-| Topic numbers are positions in topics.toml; after removing or moving a
+topic, the numbers the tabs keep are moved along (REQ-041).
+-}
+remapTabTopics : (Int -> Maybe Int) -> Model -> Model
+remapTabTopics f model =
+    { model
+        | tabs = List.map (\tab -> { tab | topic = Maybe.andThen f tab.topic }) model.tabs
+        , openTopic = Maybe.andThen f model.openTopic
+    }
+
+
+{-| Where each topic ends up when topic `from` is moved before `before` (or to the end).
+-}
+movedTopic : Int -> Int -> Maybe Int -> Int -> Maybe Int
+movedTopic count from before =
+    let
+        rest =
+            List.filter ((/=) from) (List.range 0 (count - 1))
+
+        positionOf x list =
+            List.indexedMap Tuple.pair list
+                |> List.filter (\( _, v ) -> v == x)
+                |> List.head
+                |> Maybe.map Tuple.first
+
+        -- The same rule as topics.rs: before `b`, or at the end.
+        at =
+            before |> Maybe.andThen (\b -> positionOf b rest) |> Maybe.withDefault (List.length rest)
+
+        order =
+            List.take at rest ++ from :: List.drop at rest
     in
-    case pathOf model of
-        Just path ->
-            if pathOf before == Just path then
-                ( model, cmd )
+    \old -> positionOf old order
+
+
+{-| Keeps the tab strip right after the tabs change or the window is resized
+(REQ-042): measures whether the tabs overflow, and scrolls the active tab
+into view.
+-}
+followTabStrip : Model -> ( Model, Cmd Msg ) -> ( Model, Cmd Msg )
+followTabStrip before ( model, cmd ) =
+    if model.active /= before.active || List.length model.tabs /= List.length before.tabs || model.windowWidth /= before.windowWidth || model.booted /= before.booted then
+        ( model, Cmd.batch [ cmd, measureTabStrip, revealActiveTab model ] )
+
+    else
+        ( model, cmd )
+
+
+measureTabStrip : Cmd Msg
+measureTabStrip =
+    Dom.getViewportOf tabStripId
+        |> Task.map (\v -> ( v.scene.width, v.viewport.width ))
+        |> Task.attempt TabStripMeasured
+
+
+revealActiveTab : Model -> Cmd Msg
+revealActiveTab model =
+    Task.map3
+        (\strip stripBox tabBox ->
+            let
+                left =
+                    tabBox.element.x - stripBox.element.x + strip.viewport.x
+
+                right =
+                    left + tabBox.element.width
+            in
+            if left < strip.viewport.x then
+                Just left
+
+            else if right > strip.viewport.x + strip.viewport.width then
+                Just (right - strip.viewport.width)
 
             else
-                let
-                    has exact topic =
-                        List.any
-                            (\f ->
-                                if exact then
-                                    Path.samePath model.sep f.path path
+                Nothing
+        )
+        (Dom.getViewportOf tabStripId)
+        (Dom.getElement tabStripId)
+        (Dom.getElement (tabElementId model.active))
+        |> Task.andThen
+            (\target ->
+                case target of
+                    Just x ->
+                        Dom.setViewportOf tabStripId x 0
 
-                                else
-                                    Path.isInside model.sep f.path path
-                            )
-                            topic.folders
-
-                    keep =
-                        Maybe.andThen (\i -> findTopic i model) model.openTopic
-                            |> Maybe.map (has False)
-                            |> Maybe.withDefault False
-
-                    ( archived, active ) =
-                        List.partition .archived model.topics
-
-                    found =
-                        [ List.filter (has True) active, List.filter (has True) archived, List.filter (has False) active, List.filter (has False) archived ]
-                            |> List.concat
-                            |> List.head
-                in
-                case ( keep, found ) of
-                    ( False, Just topic ) ->
-                        ( { model | openTopic = Just topic.index }, cmd )
-
-                    _ ->
-                        ( model, cmd )
-
-        Nothing ->
-            ( model, cmd )
+                    Nothing ->
+                        Task.succeed ()
+            )
+        |> Task.attempt (\_ -> NoOp)
 
 
 updateTopicForm : (TopicForm -> TopicForm) -> Model -> Model

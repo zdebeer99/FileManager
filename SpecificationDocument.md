@@ -5,8 +5,9 @@
 | Version | 0.1.0 (Stable release) |
 | Date | 2026-11-03 |
 | Source | [RequirementsDocument.md](RequirementsDocument.md) (2026-10-31) |
-| Status | 0.1.0 released. Update cycles **c1** to **c8** are built on top of it and not yet released (Sections 11.2 to 11.10). |
-| Changes | c8 (unreleased, 2026-11-27): network computers list their shares (FR-ADDR-06); settings page (FR-SET-01). |
+| Status | 0.1.0 released. Update cycles **c1** to **c9** are built on top of it and not yet released (Sections 11.2 to 11.11). |
+| Changes | c9 (unreleased, 2026-12-10): opening a folder no longer opens its topic (FR-TOP-07 removed); double-click closes a tab; each tab keeps its own topic (FR-TOP-09); tabs shrink and scroll (FR-TAB-08). |
+| | c8 (unreleased, 2026-11-27): network computers list their shares (FR-ADDR-06); settings page (FR-SET-01). |
 | | c7 (unreleased, 2026-11-27): browser layout with tabs at the top and a ☰ menu, own title bar with window buttons (FR-UI-06, FR-UI-07); Typewriter, Explorer and Modern styles (FR-UI-08). |
 | | c6 (unreleased, 2026-11-22): Ctrl+Click and ↗ open Favourites folders in the active tab (FR-FAV-05), topic switcher (FR-TOP-08), no autocomplete in text boxes (NFR-UX-05), *In online drive* sync state for Google Drive (FR-SYNC-01); light theme fixed: a light frame and readable menus (3.2). |
 | | c5 (unreleased, 2026-11-22): Open With (FR-OPEN-02), folders' own icons (FR-ICON-03) in the list, sidebar, bookmarks and tabs (FR-TAB-07), online drives (6.4.7), Favourites in groups with Quick access (FR-FAV-04). |
@@ -340,10 +341,11 @@ The **classic layout** keeps a row for each bar, as in 0.1.0:
 ### 5.5 Tab Bar
 
 - **FR-TAB-01** Each tab has its own location, back/forward history, selection, scroll position, Quick Filter and sort.
-- **FR-TAB-02** New tab (`Ctrl+T`) opens the current folder; close (`Ctrl+W`, middle-click); reopen closed tab (`Ctrl+Shift+T`, last 20 kept); switch (`Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+1…9`); reorder by dragging; duplicate.
+- **FR-TAB-02** New tab (`Ctrl+T`) opens the current folder; close (`Ctrl+W`, middle-click, double-click, REQ-040); reopen closed tab (`Ctrl+Shift+T`, last 20 kept); switch (`Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+1…9`); reorder by dragging; duplicate.
 - **FR-TAB-04** Open tabs and their locations are restored on start-up (setting `restoreTabs`).
 - **FR-TAB-05** Dropping files onto a tab copies or moves them into that tab's folder.
 - **FR-TAB-07** A tab shows the own icon (FR-ICON-03) of its folder, or of the nearest folder above it that has one, for example the Downloads icon in `Downloads\Invoices` (REQ-027). A tab inside an online drive also shows a small cloud in the drive's colour, with its name as a tooltip (6.4.7), unless the icon already is the drive's own. Plain folders show no icon.
+- **FR-TAB-08** With many tabs, the tabs shrink to fit the strip, down to 120 px each (REQ-042). Below that the strip scrolls: **‹** and **›** buttons appear at its ends, the mouse wheel over the tabs scrolls them, and the active tab is scrolled into view. The **+** button stays visible.
 - **FR-TAB-06** A tab whose folder has a folder colour (6.4.5) shows that colour: a coloured line along its top and a light tint. Sub-folders of a coloured folder take its colour, so the tab keeps it while you browse inside; the nearest coloured folder above wins.
 
 ### 5.6 Address Bar
@@ -519,7 +521,8 @@ A **topic** is a title, a short description and a list of related folders, for e
 - **FR-TOP-01** The sidebar's **Topics** view (`Ctrl+Shift+4`, command `view.sidebarMode.topics`) lists the topics in the user's order, with a search box (title, description and folder paths), the number of folders in each, and **+ New Topic**. Topics that contain the open folder, or a folder above it, are marked. Archived topics are in an *Archived* group below the others, folded away until its heading is clicked (shown open while searching).
 - **FR-TOP-02** Clicking a topic opens it: the title at the top with *Back* (‹) to the list and ✎ to edit, the description below, and the folders. Opening a topic also opens its first folder in the active tab. Clicking a folder opens it in the active tab; middle-click opens a new tab. The open view also offers *+ Add the open folder*. ✎ in the header opens the topic dialog: title, description, *Archive* / *Unarchive* and *Delete…* (asks first; only the topic is deleted, never the folders) (REQ-023).
 - **FR-TOP-06** Each folder in an open topic has ✎ (shown on hover) and *Edit Folder…* in its right-click menu (REQ-023). The dialog, like the bookmark dialog, changes the **name** shown for the folder in this topic (empty: the folder's own name; the folder itself is never renamed) and its **path**, and offers *Remove from Topic*. A path that is already in the topic is refused. The folders of an open topic are reordered by dragging them up or down; dropping below the last folder moves one to the end.
-- **FR-TOP-07** When the active tab goes to a folder that belongs to a topic (the folder itself or a folder inside it), that topic is opened in the Topics view (REQ-023). The open topic stays open when it has the folder; otherwise a topic with exactly that folder is preferred to one with a folder above it, and topics that are not archived to archived ones. *Back* (‹) shows the list until the next folder change.
+- **FR-TOP-07** *(Removed 2026-12-10, REQ-039.)* Opening a folder that belongs to a topic no longer opens that topic by itself; it had side effects. Topics that contain the open folder are still marked in the list (FR-TOP-01).
+- **FR-TOP-09** Each tab keeps its own open topic (`general.topicPerTab`, on by default; REQ-041): the topic open in the Topics view belongs to the active tab, switching tabs shows that tab's topic, and a new tab starts on the list of topics. Removing or moving topics keeps each tab on the same topic. Off: one open topic for all tabs.
 - **FR-TOP-08** The open topic's title is a drop-down (REQ-031): it lists the first 7 topics that are not archived, in the user's order, with the open one ticked, and *All Topics*, which goes back to the list. Picking a topic opens it like a click in the list (FR-TOP-02).
 - **FR-TOP-03** Folders are added with **Add to Topic ▸** in the right-click menu of folders (file list, empty space for the current folder, folder tree, Favourites), which lists the topics that are not archived and *New Topic…* (the new topic starts with those folders), or by dragging folders, from the file list or from other apps, onto a topic. Files are skipped, and a folder is never added twice.
 - **FR-TOP-04** Topics are reordered by dragging them up or down. A topic's right-click menu offers Open, Edit…, Add the open folder, Archive / Unarchive and Delete….
@@ -769,6 +772,7 @@ restoreTabs     = true
 homeFolder      = "~"
 theme           = "system"        # "system" | "light" | "dark"
 style           = "studio"        # light theme look: "studio" | "typewriter" | "explorer" | "modern" (FR-UI-08)
+topicPerTab     = true            # each tab keeps its own open topic (FR-TOP-09)
 confirmDelete   = false
 confirmExtensionChange = true
 keepFilterOnNavigate = false
@@ -1090,6 +1094,17 @@ REQ-032: checked on a real Google Drive (2026-11-22): every file reports `Normal
 | REQ-038 Settings page | FR-SET-01 |
 
 **Known limits:** listing a computer's shares was checked by compiling for Windows, not yet on a network; the settings page was checked in a browser with a stand-in backend.
+
+### 11.11 Update cycle c9 (unreleased)
+
+| Feature request | Built as |
+|---|---|
+| REQ-039 Remove opening a topic with its folder | FR-TOP-07 removed |
+| REQ-040 Double-click closes a tab | FR-TAB-02 |
+| REQ-041 Each tab keeps its own topic | FR-TOP-09, `general.topicPerTab` |
+| REQ-042 Tabs shrink and scroll | FR-TAB-08 |
+
+**Known limits:** checked in a browser with a stand-in backend; the open topic of each tab is not kept when File Catalog restarts.
 ---
 
 ## 12. Not in 0.1.0 (later versions)
@@ -1185,6 +1200,7 @@ None at the moment. New questions are added here as they come up.
 | 2026-11-21 | A topic folder's "name" is a label shown in that topic only; the folder on disk is not renamed (REQ-023) | FR-TOP-06 |
 | 2026-11-22 | Open With uses Windows' own dialog, and a list of apps from the desktop files on Linux; it moves in from section 12 (Properties stays there) | FR-OPEN-02 |
 | 2026-11-22 | Online drives are found from each provider's settings, the Windows sync-root registry and the default folders, and use the slow-path pool; sync states stay in section 12 | 6.4.7 |
+| 2026-12-10 | Opening a folder no longer opens its topic (side effects); instead each tab keeps its own open topic, on by default (REQ-039, REQ-041) | FR-TOP-07, FR-TOP-09 |
 | 2026-11-27 | `settings.open` (`Ctrl+,`, the gear) now opens the settings page; opening the file is `settings.openFile` (REQ-038) | FR-SET-01 |
 | 2026-11-27 | `\\server` on its own lists the computer's shares with NetShareEnum, Windows only (REQ-037) | FR-ADDR-06 |
 | 2026-11-27 | Browser layout (tabs at the top, toolbar around the Address Bar, ☰ menu) becomes the default, the classic layout stays a setting; File Catalog draws its own title bar on Windows and Linux, with a setting for the system one (REQ-036) | 5.1 |

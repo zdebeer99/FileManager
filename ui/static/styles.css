@@ -2033,3 +2033,33 @@ button.small { height: 24px; padding: 0 8px; font-size: 12px; }
 .setting-lines { width: 280px; resize: vertical; }
 .setting-text:focus, .setting-number:focus, .setting-lines:focus, .settings-fields select:focus { border-color: var(--focus); }
 .setting .hint { margin-top: 2px; }
+
+
+/* Tab strip (REQ-042): tabs shrink to fit down to 120 px, then the strip
+   scrolls with ‹ › and the mouse wheel. */
+.tab-strip {
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tab-strip::-webkit-scrollbar { display: none; }
+.tab-strip .tab { flex: 0 1 220px; min-width: 120px; max-width: 220px; }
+.tabbar { overflow: hidden; }
+.tab-scroll {
+  flex-shrink: 0;
+  align-self: center;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chrome-text);
+  font-size: 18px;
+  line-height: 1;
+}
+.tab-scroll:hover { background: var(--chrome-hover); }

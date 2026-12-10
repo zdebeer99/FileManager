@@ -2116,6 +2116,9 @@ settingLabel key =
         "general.terminal" ->
             "Terminal program"
 
+        "general.topicPerTab" ->
+            "Each tab keeps its own topic"
+
         "layout.style" ->
             "Layout"
 
@@ -2210,6 +2213,9 @@ settingHelp key =
         "general.terminal" ->
             "Empty: Windows Terminal or PowerShell on Windows, $TERMINAL on Linux."
 
+        "general.topicPerTab" ->
+            "Switching tabs shows that tab's topic in the Topics view; a new tab starts on the list of topics."
+
         "layout.systemTitleBar" ->
             "Off: File Catalog draws its own title bar with the window buttons."
 
@@ -2276,3 +2282,17 @@ settingChoice key value =
 
         _ ->
             value
+
+
+
+-- TAB STRIP (REQ-042)
+
+
+scrollTabsLeft : String
+scrollTabsLeft =
+    "Scroll the tabs left"
+
+
+scrollTabsRight : String
+scrollTabsRight =
+    "Scroll the tabs right"

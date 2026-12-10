@@ -32,6 +32,7 @@ sections =
         , Field "general.confirmDelete" Toggle
         , Field "general.confirmExtensionChange" Toggle
         , Field "general.keepFilterOnNavigate" Toggle
+        , Field "general.topicPerTab" Toggle
         , Field "general.terminal" TextValue
         ]
       )

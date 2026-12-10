@@ -42,6 +42,9 @@ type Status
 type alias Tab =
     { id : Int
     , path : String
+
+    -- The topic open in the Topics view while this tab is active (REQ-041).
+    , topic : Maybe Int
     , back : List String
     , forward : List String
 
@@ -817,6 +820,9 @@ type alias Model =
 
     -- Whether the window is maximised, for the Maximise / Restore button (spec 5.1).
     , maximized : Bool
+
+    -- Whether the tabs are wider than the tab strip, so ◀ ▶ are shown (REQ-042).
+    , tabsOverflow : Bool
     , favouriteGroups : List String
     , clipboard : Maybe Clipboard
     , jobs : Dict Int JobStatus
@@ -861,6 +867,9 @@ type Msg
     | WindowResized Float Float
       -- The window buttons in File Catalog's own title bar (spec 5.1): "minimize", "maximize", "close".
     | WindowControl String
+      -- The tab strip (REQ-042): scroll by this many pixels; its measured size.
+    | ScrollTabs Float
+    | TabStripMeasured (Result Dom.Error ( Float, Float ))
     | RowClicked Int Mods
     | RowActivated Int
     | RowMiddleClicked Int
@@ -1256,3 +1265,13 @@ replaceTab tab model =
 isFiltering : Tab -> Bool
 isFiltering tab =
     String.trim tab.filter /= "" || not (Dict.isEmpty tab.columnFilters)
+
+
+tabStripId : String
+tabStripId =
+    "tab-strip"
+
+
+tabElementId : Int -> String
+tabElementId id =
+    "tab-" ++ String.fromInt id
